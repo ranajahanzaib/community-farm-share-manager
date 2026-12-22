@@ -1,55 +1,72 @@
-# Project Title
+# ShareTheShare
 
-[![GitHub license](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE) [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](./CONTRIBUTING.md)
+A self-hosted community-supported agriculture workspace for managing harvest boxes, pickups, produce exchanges and household inventory.
 
-One-line description of what this project does and who it's for.
+![Member overview showing the weekly harvest and kitchen planner](docs/screenshots/overview.png)
 
-## Features
+_Member overview using the built-in Willow Creek preview._
 
-- Feature one
-- Feature two
-- Feature three
+## Project status
 
-## Getting Started
+The current implementation includes member and administrator workspaces, authentication, harvest draft editing and publication, pickup views, holiday pause requests and approvals, basic exchange proposals and inventory tracking. Partnership scheduling, recipes, complete exchange handling, notification delivery and several administrative tools remain in development. The application has not completed a production security review.
 
-### Prerequisites
+## Harvest preview
 
-List anything the user needs to have installed before they can use this project.
+![Weekly box view](docs/screenshots/harvest.png)
 
-### Installation
+The box view provides produce details and links into the member workspace. The screenshots show the built-in preview; authenticated workflows require PostgreSQL and a configured account.
 
-```bash
-# Clone the repository
-git clone https://github.com/username/repo-name.git
-cd repo-name
+## Local development
 
-# Install dependencies
-# add your install command here
+Install Node.js 22 or newer, pnpm and Docker Compose.
+
+```sh
+pnpm install --frozen-lockfile
+cp .env.example apps/web/.env.local
 ```
 
-### Usage
+Set a random `BETTER_AUTH_SECRET` in `apps/web/.env.local`. For a local sample dataset, set `DEMO_MODE=true` and choose a unique `DEMO_PASSWORD` of at least 12 characters in the same file.
 
-```bash
-# Add your run command here
+```sh
+docker compose up -d
+pnpm --filter web db:migrate
+pnpm --filter web db:seed
+pnpm dev
 ```
+
+Open [localhost:3000](http://localhost:3000). The seed creates `alex@willow.example` and `admin@willow.example` using the supplied local password. Do not reuse these credentials elsewhere.
+
+## Checks
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm --filter web exec playwright install
+pnpm --filter web e2e
+```
+
+## Architecture
+
+The Next.js App Router application is in `apps/web`. Domain services and authorization helpers are in `lib`, HTTP handlers in `app/api`, and PostgreSQL migrations in `drizzle`. Better Auth manages sessions. Farm membership determines access to farm records. Drizzle manages database queries and migrations.
+
+## Deployment
+
+Use a dedicated PostgreSQL application account and set `DATABASE_URL`, `BETTER_AUTH_URL` and a strong `BETTER_AUTH_SECRET` through the deployment environment. Keep `DEMO_MODE` disabled and omit `DEMO_PASSWORD` and `SEED_ACCOUNTS`. Run migrations in a trusted deployment job and serve the application behind HTTPS. Monitor `/api/health`.
+
+Production deployment requires completion of the outstanding workflows and a security review. Avoid using sample accounts or real member data in the current release.
+
+## Backups
+
+Use `pg_dump` with a protected connection string and a custom-format archive. Restore with `pg_restore` into a fresh database and verify the restored data before switching traffic. Restrict backup access and test restoration regularly.
+
+## Photography
+
+Produce photography is sourced from Unsplash. See the [Unsplash license](https://unsplash.com/license) for usage terms.
 
 ## Contributing
 
-We'd love to accept your patches and contributions to this project. There are just a few guidelines you need to follow.
-
-### [Code of Conduct](./CODE_OF_CONDUCT.md)
-
-This project follows the [Contributor Covenant](https://www.contributor-covenant.org/) as its Code of Conduct, and we expect all project participants to adhere to it. Kindly read the [full guide](./CODE_OF_CONDUCT.md) to understand what actions will not be tolerated.
-
-### [Contributing Guide](./CONTRIBUTING.md)
-
-Read our [contributing guide](./CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build and test your changes to the project.
-
-### Issues
-
-Feel free to submit issues and enhancement requests. Use the template provided when creating an issue to ensure your request is clear and actionable.
-
-See the open issues for a complete list of proposed features (and known issues).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the private channel described in [SECURITY.md](.github/SECURITY.md).
 
 ## License & Custom Work
 
@@ -61,4 +78,4 @@ See the open issues for a complete list of proposed features (and known issues).
 
 **Author:** Rana Jahanzaib
 
-**Need this built for your stack?** Email me what you're working on: work@withrana.com
+**Need this built for your stack?** Email me what you’re working on: work@withrana.com
